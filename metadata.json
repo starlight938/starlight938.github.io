@@ -1,0 +1,6 @@
+{
+  "name": "Starlit Confession",
+  "description": "An interactive starlit twilight proposal experience featuring a flashlight darkness discovery, live relationship timer, light-pull reveal, unfurling confession scroll, and starlit vow finale.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,200 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Hardened Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidUserProfileData(data, userId) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'displayName', 'email', 'createdAt', 'updatedAt'])
+        && data.uid == userId
+        && data.uid == request.auth.uid
+        && isValidId(data.uid)
+        && isBoundedString(data.displayName, 1, 100)
+        && isBoundedString(data.email, 3, 200)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProposalData(data) {
+      return data.keys().hasAll([
+          'ownerId', 'status', 'recipientName', 'senderName', 'startDateIso',
+          'darknessWhisper', 'timerLeadIn', 'timerSubcaption', 'ropePrompt',
+          'ropeActivatedLabel', 'scrollTagPrompt', 'scrollTitle', 'letterBody',
+          'finaleQuote', 'actionButtonLabel', 'celebrationTitle',
+          'celebrationMessage', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'status', 'recipientName', 'senderName', 'startDateIso',
+          'darknessWhisper', 'timerLeadIn', 'timerSubcaption', 'ropePrompt',
+          'ropeActivatedLabel', 'scrollTagPrompt', 'scrollTitle', 'letterBody',
+          'finaleQuote', 'actionButtonLabel', 'celebrationTitle',
+          'celebrationMessage', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.status in ['draft', 'published', 'archived']
+        && isBoundedString(data.recipientName, 1, 80)
+        && isBoundedString(data.senderName, 1, 80)
+        && isBoundedString(data.startDateIso, 10, 40)
+        && isBoundedString(data.darknessWhisper, 1, 240)
+        && isBoundedString(data.timerLeadIn, 1, 200)
+        && isBoundedString(data.timerSubcaption, 1, 280)
+        && isBoundedString(data.ropePrompt, 1, 160)
+        && isBoundedString(data.ropeActivatedLabel, 1, 160)
+        && isBoundedString(data.scrollTagPrompt, 1, 120)
+        && isBoundedString(data.scrollTitle, 1, 160)
+        && isBoundedString(data.letterBody, 1, 8000)
+        && isBoundedString(data.finaleQuote, 1, 500)
+        && isBoundedString(data.actionButtonLabel, 1, 80)
+        && isBoundedString(data.celebrationTitle, 1, 160)
+        && isBoundedString(data.celebrationMessage, 1, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLanternClickData(data) {
+      return data.keys().hasAll([
+          'proposalId', 'proposalOwnerId', 'message',
+          'clickedAtLocal', 'clickedAtIso', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'proposalId', 'proposalOwnerId', 'message',
+          'clickedAtLocal', 'clickedAtIso', 'createdAt'
+        ])
+        && isValidId(data.proposalId)
+        && isValidId(data.proposalOwnerId)
+        && data.message == 'clicked!'
+        && isBoundedString(data.clickedAtLocal, 1, 80)
+        && isBoundedString(data.clickedAtIso, 10, 40)
+        && data.createdAt is timestamp;
+    }
+
+    function isDefaultCreator() {
+      return isVerifiedUser() && request.auth.token.email == 'rubhanalt@gmail.com';
+    }
+
+    // Isolated Private User Profiles (PII Protection)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isSignedIn() && request.auth.uid == userId;
+      allow list: if false;
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfileData(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && isValidUserProfileData(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    // Starlit Proposal Configurations
+    match /proposals/{proposalId} {
+      allow get: if isValidId(proposalId) && resource != null && (
+        existing().status == 'published' ||
+        (isSignedIn() && existing().ownerId == request.auth.uid)
+      );
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(proposalId)
+        && isValidProposalData(incoming())
+        && incoming().ownerId == request.auth.uid
+        && incoming().status in ['draft', 'published']
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(proposalId)
+        && isValidProposalData(incoming())
+        && existing().ownerId == request.auth.uid
+        && existing().status != 'archived'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update proposal content or publish/draft state
+          (
+            incoming().status in ['draft', 'published']
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'status', 'recipientName', 'senderName', 'startDateIso',
+              'darknessWhisper', 'timerLeadIn', 'timerSubcaption', 'ropePrompt',
+              'ropeActivatedLabel', 'scrollTagPrompt', 'scrollTitle', 'letterBody',
+              'finaleQuote', 'actionButtonLabel', 'celebrationTitle',
+              'celebrationMessage', 'updatedAt'
+            ])
+          ) ||
+          // Action: Archive proposal (terminal state)
+          (
+            incoming().status == 'archived'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(proposalId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // Write-once Sky Lantern Click Events (Zero PII)
+    match /lanternClicks/{clickId} {
+      allow get: if isValidId(clickId) && resource != null && isVerifiedUser() && (
+        existing().proposalOwnerId == request.auth.uid ||
+        (existing().proposalId == 'default' && isDefaultCreator())
+      );
+      allow list: if isVerifiedUser() && (
+        resource.data.proposalOwnerId == request.auth.uid ||
+        (resource.data.proposalId == 'default' && isDefaultCreator())
+      );
+
+      allow create: if isValidId(clickId)
+        && isValidLanternClickData(incoming())
+        && incoming().createdAt == request.time
+        && (
+          (incoming().proposalId == 'default' && incoming().proposalOwnerId == 'public_default') ||
+          (
+            incoming().proposalId != 'default'
+            && exists(/databases/$(database)/documents/proposals/$(incoming().proposalId))
+            && get(/databases/$(database)/documents/proposals/$(incoming().proposalId)).data.status == 'published'
+            && get(/databases/$(database)/documents/proposals/$(incoming().proposalId)).data.ownerId == incoming().proposalOwnerId
+          )
+        );
+
+      allow update, delete: if false;
+    }
+  }
+}

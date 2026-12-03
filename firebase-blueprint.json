@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private creator profile stored strictly under the authenticated user's UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the creator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Creator display name.",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified email address of the creator.",
+          "minLength": 3,
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when profile was last updated."
+        }
+      },
+      "required": ["uid", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "Proposal": {
+      "title": "Proposal",
+      "description": "Customized starlit twilight proposal configuration saved to Firestore by its creator.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the proposal creator.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "description": "Lifecycle status of the proposal.",
+          "enum": ["draft", "published", "archived"]
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "startDateIso": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "darknessWhisper": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 240
+        },
+        "timerLeadIn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "timerSubcaption": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 280
+        },
+        "ropePrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "ropeActivatedLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "scrollTagPrompt": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "scrollTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "letterBody": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 8000
+        },
+        "finaleQuote": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "actionButtonLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "celebrationTitle": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "celebrationMessage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "status",
+        "recipientName",
+        "senderName",
+        "startDateIso",
+        "darknessWhisper",
+        "timerLeadIn",
+        "timerSubcaption",
+        "ropePrompt",
+        "ropeActivatedLabel",
+        "scrollTagPrompt",
+        "scrollTitle",
+        "letterBody",
+        "finaleQuote",
+        "actionButtonLabel",
+        "celebrationTitle",
+        "celebrationMessage",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LanternClickEvent": {
+      "title": "LanternClickEvent",
+      "description": "Immutable timestamped click event recorded when the Release Sky Lanterns button is clicked.",
+      "type": "object",
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "description": "Associated published proposal ID or 'default'.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "proposalOwnerId": {
+          "type": "string",
+          "description": "Owner UID of the proposal or 'public_default'.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "message": {
+          "type": "string",
+          "description": "Fixed click acknowledgement message.",
+          "enum": ["clicked!"]
+        },
+        "clickedAtLocal": {
+          "type": "string",
+          "description": "Formatted local date and time when the button was clicked.",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "clickedAtIso": {
+          "type": "string",
+          "description": "ISO-8601 client timestamp when the button was clicked.",
+          "minLength": 10,
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp enforced by Firestore security rules."
+        }
+      },
+      "required": [
+        "proposalId",
+        "proposalOwnerId",
+        "message",
+        "clickedAtLocal",
+        "clickedAtIso",
+        "createdAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private creator user profiles isolated by UID."
+    },
+    "/proposals/{proposalId}": {
+      "schema": { "$ref": "#/entities/Proposal" },
+      "description": "Saved proposal configurations managed by authenticated creators and retrieved by exact ID when published."
+    },
+    "/lanternClicks/{clickId}": {
+      "schema": { "$ref": "#/entities/LanternClickEvent" },
+      "description": "Write-once click events recording 'clicked!' and date/time whenever Release Sky Lanterns is pressed."
+    }
+  }
+}
