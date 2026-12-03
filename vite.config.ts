@@ -8,12 +8,7 @@ import {defineConfig} from 'vite';
 const rootDir = path.dirname(fileURLToPath(import.meta.url));
 
 export default defineConfig(() => {
-  const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1];
-  const isUserOrOrgPages = repoName?.endsWith('.github.io');
-  const base =
-    process.env.GITHUB_ACTIONS === 'true' && repoName && !isUserOrOrgPages
-      ? `/${repoName}/`
-      : '/';
+  const base = process.env.GITHUB_ACTIONS === 'true' ? './' : '/';
 
   return {
     base,
