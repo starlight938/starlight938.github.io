@@ -37,8 +37,9 @@ import { LightPullRope } from './components/LightPullRope';
 import { AncientScroll } from './components/AncientScroll';
 import { RomanticFinale } from './components/RomanticFinale';
 import { CreatorStudioDrawer } from './components/CreatorStudioDrawer';
+import twilightBackdropUrl from './assets/images/twilight_sky_backdrop_1796297701785.jpg';
 
-const TWILIGHT_BACKDROP_PATH = '/src/assets/images/twilight_sky_backdrop_1796297701785.jpg';
+const TWILIGHT_BACKDROP_PATH = twilightBackdropUrl;
 
 export default function App() {
   const [config, setConfig] = useState<ProposalConfig>(() => loadInitialConfig());
