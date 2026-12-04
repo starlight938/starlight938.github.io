@@ -32,8 +32,12 @@ export function FlashlightOverlay({ lightsOn, revealOrigin }: FlashlightOverlayP
   }, [lightsOn, revealOrigin]);
 
   useEffect(() => {
+    const headlineEl = document.getElementById('timer-headline');
+    const headlineRect = headlineEl?.getBoundingClientRect();
     const initX = window.innerWidth * 0.5;
-    const initY = window.innerHeight * 0.42;
+    const initY = headlineRect
+      ? Math.round(headlineRect.top + headlineRect.height * 0.65)
+      : Math.round(Math.min(110, window.innerHeight * 0.14));
     targetRef.current = { x: initX, y: initY };
     currentRef.current = { x: initX, y: initY };
 
@@ -81,9 +85,9 @@ export function FlashlightOverlay({ lightsOn, revealOrigin }: FlashlightOverlayP
           // Darkness Mode: cursor acts as soft flashlight beam
           const x = Math.round(currentRef.current.x);
           const y = Math.round(currentRef.current.y);
-          const radius = window.innerWidth < 640 ? 185 : 265;
+          const radius = window.innerWidth < 640 ? 213 : 305;
           overlayRef.current.style.opacity = '1';
-          overlayRef.current.style.background = `radial-gradient(circle ${radius}px at ${x}px ${y}px, rgba(253, 224, 138, 0.06) 0%, rgba(12, 14, 24, 0.25) 38%, rgba(4, 5, 10, 0.96) 76%, rgba(3, 4, 8, 0.992) 100%)`;
+          overlayRef.current.style.background = `radial-gradient(circle ${radius}px at ${x}px ${y}px, rgba(253, 224, 138, 0.06) 0%, rgba(12, 14, 24, 0.18) 46%, rgba(4, 5, 10, 0.95) 80%, rgba(3, 4, 8, 0.992) 100%)`;
         } else if (revealStartTimeRef.current !== null) {
           // Cinematic Vintage Lamp Reveal: expands slowly from the rope center outward
           const elapsed = now - revealStartTimeRef.current;
@@ -149,7 +153,7 @@ export function FlashlightOverlay({ lightsOn, revealOrigin }: FlashlightOverlayP
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
                 transition={{ duration: 0.4 }}
-                className="pointer-events-none fixed inset-x-0 bottom-8 flex justify-center px-6"
+                className="pointer-events-none fixed inset-x-0 bottom-8 flex justify-center px-16 md:px-6"
               >
                 <p className="text-center font-sans text-xs tracking-[0.2em] uppercase text-amber-200/75">
                   Sweep your cursor or finger to guide the light

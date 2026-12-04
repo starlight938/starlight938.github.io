@@ -19,6 +19,14 @@
   }
 }
 
+html.torch-scroll-locked,
+html.torch-scroll-locked body,
+html.torch-scroll-locked #root,
+html.torch-scroll-locked main {
+  touch-action: none !important;
+  overscroll-behavior: none !important;
+}
+
 /* Subtle tactile paper texture for the ancient scroll */
 .parchment-surface {
   background-color: #f8f0df;
@@ -83,12 +91,82 @@
   animation: lantern-glow-pulse 2.8s ease-in-out infinite;
 }
 
+@keyframes arrow-beckon {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(5px, 2px, 0);
+  }
+}
+
+.animate-arrow-beckon {
+  animation: arrow-beckon 2.2s ease-in-out infinite;
+}
+
+@keyframes rope-flicker {
+  0% {
+    opacity: 0.72;
+    filter: brightness(0.92);
+  }
+  8% {
+    opacity: 1;
+    filter: brightness(1.18);
+  }
+  15% {
+    opacity: 0.42;
+    filter: brightness(0.75);
+  }
+  23% {
+    opacity: 0.94;
+    filter: brightness(1.1);
+  }
+  34% {
+    opacity: 0.64;
+    filter: brightness(0.88);
+  }
+  44% {
+    opacity: 1;
+    filter: brightness(1.22);
+  }
+  53% {
+    opacity: 0.36;
+    filter: brightness(0.7);
+  }
+  61% {
+    opacity: 0.9;
+    filter: brightness(1.06);
+  }
+  74% {
+    opacity: 0.68;
+    filter: brightness(0.9);
+  }
+  86% {
+    opacity: 0.96;
+    filter: brightness(1.14);
+  }
+  94% {
+    opacity: 0.54;
+    filter: brightness(0.82);
+  }
+  100% {
+    opacity: 0.72;
+    filter: brightness(0.92);
+  }
+}
+
+.animate-rope-flicker {
+  animation: rope-flicker 3.2s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .animate-rope-sway,
-  .animate-lantern-glow {
+  .animate-lantern-glow,
+  .animate-arrow-beckon,
+  .animate-rope-flicker {
     animation: none;
   }
 }

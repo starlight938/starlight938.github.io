@@ -37,6 +37,7 @@ import { LightPullRope } from './components/LightPullRope';
 import { AncientScroll } from './components/AncientScroll';
 import { RomanticFinale } from './components/RomanticFinale';
 import { CreatorStudioDrawer } from './components/CreatorStudioDrawer';
+import { MobileTorchScrollControls } from './components/MobileTorchScrollControls';
 import twilightBackdropUrl from './assets/images/twilight_sky_backdrop_1796297701785.jpg';
 
 const TWILIGHT_BACKDROP_PATH = twilightBackdropUrl;
@@ -337,6 +338,9 @@ export default function App() {
 
       {/* Foreground Sky Lanterns & Fireflies (rendered IN FRONT of text frame boxes) */}
       <SkyLanternsLayer lightsOn={lightsOn} celebrationTrigger={celebrationTrigger} />
+
+      {/* Mobile-only Scroll Up/Down Arrows in Darkness Mode (removed once lights are turned on) */}
+      <MobileTorchScrollControls lightsOn={lightsOn} studioOpen={studioOpen} />
 
       {/* Quiet Footer with Discreet Triple-Tap Creator Trigger */}
       <footer className="relative z-20 border-t border-amber-200/10 bg-[#070a14] py-8 text-center">

@@ -34,7 +34,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             Something interrupted the starlight
           </h1>
           <p className="mt-3 max-w-md font-sans text-sm text-stone-300">
-            We encountered an error while loading or saving your proposal data.
+            We encountered an error while loading or saving your page data.
           </p>
           <button
             type="button"

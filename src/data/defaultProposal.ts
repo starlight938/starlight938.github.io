@@ -1,6 +1,6 @@
 import { ElapsedTime, ProposalConfig } from '../types/proposal';
 
-export const STORAGE_KEY = 'starlit_confession_config_v4';
+export const STORAGE_KEY = 'starlit_confession_config_v5';
 
 export const DEFAULT_PROPOSAL_CONFIG: ProposalConfig = {
   recipientName: 'You',
@@ -15,13 +15,13 @@ export const DEFAULT_PROPOSAL_CONFIG: ProposalConfig = {
   scrollTitle: "I feel it's the right time to explain everything...",
   letterBody: `Before we started talking, days felt ordinary—almost monochrome, like walking through a room with all the curtains drawn.
 
-Then you walked in. Even on the busiest days, a simple ten or fifteen minute conversation with you changed the entire color of my evening. You probably never noticed how much lighter everything felt afterward, just because you smiled or asked how my day went. You made my days brighter—just like pulling that rope and turning the lights on.
+Then you walked in. Even on the busiest days, a simple ten or fifteen minute conversation with you changed the entire color of my evening. You probably never realised how much lighter everything felt afterward, sometimes just because you smiled or asked how my day went. You made my days brighter—just like pulling that rope and turning the lights on.
 
-I tried to understand how all of this happened. I have met many people, and things were always fine. But with you, it always felt different. It is not just about you being kind or sweet—it is something else. I can't really explain it. To be honest, I tried to convince myself for a while that it was just my mind playing tricks on me, but everything simply developed on its own.
+I tried to understand how all of this happened. I've met plenty of people, and I've had plenty of good conversations. But somehow, with you, it always felt a little different. It is not just about you being kind or sweet—it is something else. I can't really explain it. To be honest, I tried to convince myself for a while that it was just my mind playing tricks on me, but everything simply developed on its own.
 
-It took me {days} days—every single one of those {hours} hours and counting—to finally gather the courage to write this down. Back then, I kept silent because I thought maybe you did not feel the same way. What changed everything inside me might have just been another ordinary conversation to you. I was terrified that confessing would make things awkward between us, that you would pull away, and that I would lose even the moments we already shared. I could not risk losing you. I hope you understand just how important you are to me...
+It took me {days} days—every single one of those {hours} hours and counting—to finally gather the courage to write this down. Back then, I kept silent because I thought maybe you did not feel the same way. What changed everything inside me might have just been another ordinary conversation to you. I was terrified that confessing would make things awkward between us, that you would pull away, and that I would lose even the moments we already shared. I was scared of losing the little moments we already shared. I didn't want something I felt to change the comfort of what we had.
 
-Yet holding it in any longer felt unfair to both of us. You deserve to know how deeply you mean to someone, and I needed to finally be honest with my heart. Even as you read this, I am still a little scared that I might have risked everything by telling you—but if it is for you, I am ready to face whatever comes next.
+Eventually, I realised that keeping this to myself wasn't making it any easier. I didn't write all this expecting anything from you. I just felt that you deserved to know what these little moments have meant to me, and I wanted to be honest about something I've kept to myself for a while. Whatever you feel about it, I hope we can still look back on those moments with the same warmth.
 
 P.S. Even though I might have vibe-coded this whole website, every single feeling behind it is purely, genuinely mine.`,
   finaleQuote:

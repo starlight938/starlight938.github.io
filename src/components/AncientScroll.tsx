@@ -243,7 +243,7 @@ export function AncientScroll({
 
   return (
     <section
-      aria-label="Confession scroll"
+      aria-label="Sealed scroll"
       className="relative z-20 mx-auto flex w-full max-w-3xl flex-col items-center px-5 py-10 sm:px-8 sm:py-14"
     >
       <div className="w-full max-w-2xl">
