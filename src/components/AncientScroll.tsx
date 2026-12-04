@@ -89,8 +89,8 @@ export function AncientScroll({
       setTapHintVisible(false);
       setIsSettledOpen(false);
       const controls = animate(unrollProgress, 1, {
-        duration: prefersReducedMotion ? 0.15 : 1.4,
-        ease: [0.22, 1, 0.36, 1],
+        duration: prefersReducedMotion ? 0.15 : 3.2,
+        ease: [0.37, 0, 0.2, 1],
         onComplete: () => {
           setIsSettledOpen(true);
         },
@@ -105,8 +105,8 @@ export function AncientScroll({
       setDragAmount(0);
       setIsDragging(false);
       const controls = animate(unrollProgress, 0, {
-        duration: prefersReducedMotion ? 0.12 : 0.9,
-        ease: [0.32, 0.72, 0, 1],
+        duration: prefersReducedMotion ? 0.12 : 1.8,
+        ease: [0.4, 0, 0.2, 1],
       });
       return () => controls.stop();
     }
@@ -118,24 +118,30 @@ export function AncientScroll({
     };
   }, []);
 
-  // Phase-locked transforms driven by unrollProgress (0 -> 1)
-  const visibleHeight = useTransform(unrollProgress, [0, 1], [CLOSED_ROLL_HEIGHT, contentHeight]);
-  const letterOpacity = useTransform(unrollProgress, [0.04, 0.28], [0, 1]);
-  const closedRollShadingOpacity = useTransform(unrollProgress, [0, 0.26], [1, 0]);
+  // Phase-locked transforms driven by unrollProgress (0 -> 1):
+  // Phase 1 (0 -> 0.38): wax seal & crimson ribbon gently untie and part outward
+  // Phase 2 (0.14 -> 1.0): parchment calmly unrolls downward
+  const visibleHeight = useTransform(
+    unrollProgress,
+    [0, 0.14, 1],
+    [CLOSED_ROLL_HEIGHT, CLOSED_ROLL_HEIGHT + 24, contentHeight]
+  );
+  const letterOpacity = useTransform(unrollProgress, [0.16, 0.48], [0, 1]);
+  const closedRollShadingOpacity = useTransform(unrollProgress, [0.08, 0.42], [1, 0]);
   const bottomCurlShadowOpacity = useTransform(unrollProgress, [0, 0.65, 1], [0.5, 0.35, 0.14]);
 
   // Coiled paper cylinder around bottom rod unwinds thinner as paper spreads out
-  const coiledRollHeight = useTransform(unrollProgress, [0, 1], [34, 10]);
-  const bottomRodRotate = useTransform(unrollProgress, [0, 1], [0, 720]);
+  const coiledRollHeight = useTransform(unrollProgress, [0.12, 1], [34, 10]);
+  const bottomRodRotate = useTransform(unrollProgress, [0.12, 1], [0, 720]);
 
-  // Satin wrap bands part smoothly outward right as the scroll begins opening
-  const leftRibbonX = useTransform(unrollProgress, [0, 0.28], [0, -140]);
-  const rightRibbonX = useTransform(unrollProgress, [0, 0.28], [0, 140]);
-  const ribbonWrapOpacity = useTransform(unrollProgress, [0, 0.24], [1, 0]);
+  // Satin wrap bands part smoothly outward right as the scroll unties
+  const leftRibbonX = useTransform(unrollProgress, [0.04, 0.38], [0, -140]);
+  const rightRibbonX = useTransform(unrollProgress, [0.04, 0.38], [0, 140]);
+  const ribbonWrapOpacity = useTransform(unrollProgress, [0.06, 0.36], [1, 0]);
 
   // Center sash, wax seal, and attached pull-tag assembly unseal & fall gently out of the way
-  const sealWrapOpacity = useTransform(unrollProgress, [0, 0.2], [1, 0]);
-  const sealUnrollScale = useTransform(unrollProgress, [0, 0.2], [1, 0.78]);
+  const sealWrapOpacity = useTransform(unrollProgress, [0, 0.32], [1, 0]);
+  const sealUnrollScale = useTransform(unrollProgress, [0, 0.32], [1, 0.82]);
   const sealPullShift = useTransform(pullY, [0, DELIBERATE_TUG_PX], [0, 3]);
   const sealPullRotate = useTransform(pullY, [0, DELIBERATE_TUG_PX], [0, -7]);
 
